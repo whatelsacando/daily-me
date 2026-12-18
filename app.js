@@ -540,7 +540,7 @@ const todayView = () => {
       <span class="dump-title">Brain dump</span>
       <span class="dump-status">${!navigator.onLine ? 'Offline · tersimpan' : S.brainDump.trim() ? 'Draft tersimpan' : 'Tulis bebas'}</span>
     </div>
-    <textarea id="brain-dump" placeholder="Tumpahkan apa aja yang lagi kepikiran… (typo santai, mis. bsk jm 10 mtg pak Jayandi, fup lamaran X, simpan prompt...)">${esc(S.brainDump)}</textarea>
+    <textarea id="brain-dump" placeholder="Tumpahkan isi kepala di sini… typo santai (mis. bsk jm 10 mtg pak Jayandi, fup lamaran X)">${esc(S.brainDump)}</textarea>
     <div class="dump-foot">
       ${hasKey ? '<span class="dump-hint">Otomatis masuk ke kolom</span>' : '<button type="button" class="dump-link" data-a="go-jarvis-cfg">Atur API key →</button>'}
       <button type="button" class="btn send-btn${jarvisBusy ? ' is-busy' : jarvisSentMark ? ' is-sent' : ''}" data-a="send-jarvis" ${jarvisBusy || !S.brainDump.trim() ? 'disabled' : ''}>

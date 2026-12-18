@@ -1,8 +1,8 @@
-const CACHE = 'dashboard-v3';
+const CACHE = 'dashboard-v4';
 const FILES = [
   './',
   './index.html',
-  './app.js',
+  './app.js?v=4',
   './manifest.webmanifest',
   './icon-180.png',
   './icon-192.png',
