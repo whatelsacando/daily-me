@@ -381,7 +381,10 @@ const applyPreview = () => {
   setTimeout(() => {
     jarvisSentMark = false;
     const btn = document.querySelector('[data-a="send-jarvis"]');
-    if (btn && !jarvisBusy) btn.textContent = `Send to ${AI_NAME}`;
+    if (btn && !jarvisBusy) {
+      btn.classList.remove('is-sent');
+      btn.textContent = `Send to ${AI_NAME}`;
+    }
   }, 2500);
   render();
 };
@@ -491,7 +494,7 @@ const laneHTML = l => {
           <div class="lane-name">${esc(l.name)}</div>
           ${l.goal ? `<div class="lane-goal">${esc(l.goal)}</div>` : ''}
         </div>
-        <span class="lane-cnt">${done}/${total}</span>
+        <span class="lane-right"><span class="lane-cnt">${done}/${total}</span><svg class="lane-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span>
       </div>
       <div class="track"><i style="width:${pct}%;background:${colObj.hex}"></i></div>
     </button>
@@ -506,7 +509,7 @@ const laneHTML = l => {
         </div>`).join('') : '<p class="empty" style="padding:12px 0">Belum ada langkah.</p>'}
       <form class="quick-add" data-form="step" data-id="${l.id}">
         <input placeholder="Tambah langkah…" aria-label="Tambah langkah">
-        <button class="btn sm" type="submit">Tambah</button>
+        <button class="btn ghost" type="submit">Tambah</button>
       </form>
       <div class="lane-tools">
         <button type="button" class="btn text" data-a="lane-edit" data-id="${l.id}">Ubah jalur</button>
@@ -528,11 +531,8 @@ const todayView = () => {
 
   return `
   <header class="head">
-    <div>
-      <h1>${HARI[t.getDay()]}, ${t.getDate()} ${BULAN_PENDEK[t.getMonth()]}</h1>
-      <p class="sub">${greeting(S.name)}</p>
-    </div>
-    <button type="button" class="icon-btn" data-a="ag-new" aria-label="Tambah agenda">+</button>
+    <h1>${HARI[t.getDay()]}, ${t.getDate()} ${BULAN_PENDEK[t.getMonth()]}</h1>
+    <p class="sub">${greeting(S.name)}</p>
   </header>
 
   <section class="card dump-card" aria-label="Brain dump">
@@ -542,8 +542,8 @@ const todayView = () => {
     </div>
     <textarea id="brain-dump" placeholder="Tumpahkan apa aja yang lagi kepikiran… (typo santai, mis. bsk jm 10 mtg pak Jayandi, fup lamaran X, simpan prompt...)">${esc(S.brainDump)}</textarea>
     <div class="dump-foot">
-      <span class="dump-hint">${hasKey ? `${AI_NAME} merapikan ke kolom tanpa basa-basi.` : `Sambungkan API key ${AI_NAME} di Lainnya.`}</span>
-      <button type="button" class="btn sm" data-a="send-jarvis" ${jarvisBusy || !S.brainDump.trim() ? 'disabled' : ''}>
+      ${hasKey ? '<span class="dump-hint">Otomatis masuk ke kolom</span>' : '<button type="button" class="dump-link" data-a="go-jarvis-cfg">Atur API key →</button>'}
+      <button type="button" class="btn send-btn${jarvisBusy ? ' is-busy' : jarvisSentMark ? ' is-sent' : ''}" data-a="send-jarvis" ${jarvisBusy || !S.brainDump.trim() ? 'disabled' : ''}>
         ${jarvisBusy ? 'Merapikan…' : jarvisSentMark ? `Sent to ${AI_NAME} ✓` : `Send to ${AI_NAME}`}
       </button>
     </div>
@@ -553,13 +553,13 @@ const todayView = () => {
 
   <div class="sec-head">
     <h2>${agendaHeading}</h2>
-    ${doneCount ? `<button type="button" class="btn text" data-a="toggle-done">${hideDoneAgenda ? `Tampilkan selesai (${doneCount})` : 'Sembunyikan selesai'}</button>` : ''}
+    ${doneCount ? `<button type="button" class="btn text" data-a="toggle-done">${hideDoneAgenda ? `Tampilkan (${doneCount})` : 'Sembunyikan selesai'}</button>` : '<button type="button" class="btn text" data-a="ag-new">+ Detail</button>'}
   </div>
   <section class="card tight">
     ${visibleAgendas.length ? visibleAgendas.map(agendaRowHTML).join('') : `<p class="empty">${isToday ? 'Belum ada agenda hari ini.' : 'Belum ada agenda di tanggal ini.'}</p>`}
     <form class="quick-add" data-form="quick-agenda">
       <input id="qa-input" placeholder="Tambah cepat untuk ${isToday ? 'hari ini' : formatShortDate(selectedDate)}…" aria-label="Tambah agenda cepat">
-      <button class="btn sm ghost" type="submit">Tambah</button>
+      <button class="btn ghost" type="submit">Tambah</button>
     </form>
   </section>
 
@@ -596,11 +596,8 @@ const appsView = () => {
   const fuCount = S.apps.filter(a => a.c === 1 && (daysSince(a.sent) ?? 0) >= 14).length;
   return `
   <header class="head">
-    <div>
-      <h1>Lamaran</h1>
-      <p class="sub">Pindahkan tahap lamaran kalau ada kabar.</p>
-    </div>
-    <button type="button" class="icon-btn" data-a="app-add" aria-label="Tambah lamaran">+</button>
+    <h1>Lamaran</h1>
+    <p class="sub">Pindahkan tahap lamaran kalau ada kabar.</p>
   </header>
   ${fuCount && col !== 1 ? `<div class="banner"><span>${fuCount} lamaran sudah ≥14 hari tanpa kabar.</span><button type="button" class="btn sm" data-a="col" data-c="1">Lihat</button></div>` : ''}
   <div class="seg" role="group" aria-label="Tahap lamaran">
@@ -644,11 +641,8 @@ const notesListHTML = () => {
 
 const notesView = () => `
   <header class="head">
-    <div>
-      <h1>Catatan</h1>
-      <p class="sub">Prompt AI, ide, dan catatan kerja. Jangan simpan password di sini.</p>
-    </div>
-    <button type="button" class="icon-btn" data-a="note-add" aria-label="Tambah catatan">+</button>
+    <h1>Catatan</h1>
+    <p class="sub">Prompt AI, ide, dan catatan kerja. Jangan simpan password di sini.</p>
   </header>
   ${S.notes.length >= 4 ? `<div style="margin-bottom:14px"><input type="search" id="note-search" value="${esc(noteQuery)}" placeholder="Cari catatan atau prompt…" aria-label="Cari catatan"></div>` : ''}
   <div id="notes-list">${notesListHTML()}</div>`;
@@ -662,10 +656,8 @@ const moreView = () => {
 
   return `
   <header class="head">
-    <div>
-      <h1>Lainnya</h1>
-      <p class="sub">Semua data disimpan lokal di HP ini.</p>
-    </div>
+    <h1>Lainnya</h1>
+    <p class="sub">Semua data disimpan lokal di HP ini.</p>
   </header>
 
   ${needBackup ? `<div class="banner"><span>${backupAge === null ? 'Belum pernah cadangkan data.' : `Terakhir cadangkan ${backupAge} hari lalu.`}</span><button type="button" class="btn sm" data-a="export">Cadangkan</button></div>` : ''}
@@ -806,12 +798,26 @@ const renderModal = () => {
   mr.innerHTML = '';
 };
 
+let fabTucked = false;
+let lastScrollY = 0;
+
 const updateBadge = () => {
   const b = $('#apps-badge');
   if (!b || !S) return;
   const fu = S.apps.filter(a => a.c === 1 && (daysSince(a.sent) ?? 0) >= 14).length;
   b.textContent = fu > 9 ? '9+' : String(fu);
   b.hidden = fu === 0;
+};
+
+const updateFab = () => {
+  const fab = $('#fab');
+  if (!fab) return;
+  const show = Boolean(S) && !previewData && !agendaModal && tab !== 'more';
+  fab.hidden = !show;
+  if (!show) return;
+  const labels = { today: 'Tambah agenda', apps: 'Tambah lamaran', notes: 'Tambah catatan' };
+  fab.setAttribute('aria-label', labels[tab] || 'Tambah');
+  fab.classList.toggle('tucked', fabTucked);
 };
 
 const render = () => {
@@ -829,6 +835,7 @@ const render = () => {
     : todayView();
   updateBadge();
   renderModal();
+  updateFab();
   if (S) window.scrollTo(0, scrollY);
 };
 
@@ -842,7 +849,14 @@ document.addEventListener('input', e => {
     S.brainDump = e.target.value;
     save();
     const btn = document.querySelector('[data-a="send-jarvis"]');
-    if (btn && !jarvisBusy) btn.disabled = !S.brainDump.trim();
+    if (btn && !jarvisBusy) {
+      btn.disabled = !S.brainDump.trim();
+      if (S.brainDump.trim() && jarvisSentMark) {
+        jarvisSentMark = false;
+        btn.classList.remove('is-sent');
+        btn.textContent = `Send to ${AI_NAME}`;
+      }
+    }
     const st = document.querySelector('.dump-status');
     if (st && navigator.onLine) st.textContent = S.brainDump.trim() ? 'Draft tersimpan' : 'Tulis bebas';
   } else if (e.target.id === 'note-search') {
@@ -859,6 +873,8 @@ document.addEventListener('click', e => {
     editLane = editNote = null;
     addingApp = false;
     wipeArmed = false;
+    fabTucked = false;
+    lastScrollY = 0;
     render();
     window.scrollTo(0, 0);
     return;
@@ -868,6 +884,7 @@ document.addEventListener('click', e => {
     previewData = null;
     agendaModal = null;
     renderModal();
+    updateFab();
     return;
   }
 
@@ -889,7 +906,7 @@ document.addEventListener('click', e => {
       callJarvis(S.brainDump.trim());
       return;
     case 'prev-cancel':
-      previewData = null; renderModal(); return;
+      previewData = null; renderModal(); updateFab(); return;
     case 'prev-apply':
       applyPreview(); return;
     case 'pick-date':
@@ -901,9 +918,34 @@ document.addEventListener('click', e => {
       if (ag) { ag.done = !ag.done; save(); }
       break;
     }
+    case 'fab':
+      if (tab === 'today') {
+        agendaModal = { mode: 'add', item: { id: uid(), title: '', date: selectedDate, time: '', place: '', with: '' } };
+        renderModal();
+        updateFab();
+        setTimeout(() => $('#am-title')?.focus(), 60);
+      } else if (tab === 'apps') {
+        addingApp = true;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => $('#na-co')?.focus(), 120);
+      } else if (tab === 'notes') {
+        const n = { id: uid(), title: 'Catatan baru', body: '' };
+        S.notes.unshift(n); editNote = n.id; save(); render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => $('#en-title')?.focus(), 120);
+      }
+      return;
+    case 'go-jarvis-cfg':
+      tab = 'more';
+      fabTucked = false;
+      render();
+      setTimeout(() => { $('#jk-input')?.scrollIntoView({ block: 'center' }); $('#jk-input')?.focus(); }, 60);
+      return;
     case 'ag-new':
       agendaModal = { mode: 'add', item: { id: uid(), title: '', date: selectedDate, time: '', place: '', with: '' } };
       renderModal();
+      updateFab();
       setTimeout(() => $('#am-title')?.focus(), 50);
       return;
     case 'ag-open': {
@@ -911,10 +953,11 @@ document.addEventListener('click', e => {
       if (!ag) return;
       agendaModal = { mode: 'edit', item: { ...ag } };
       renderModal();
+      updateFab();
       return;
     }
     case 'ag-close':
-      agendaModal = null; renderModal(); return;
+      agendaModal = null; renderModal(); updateFab(); return;
     case 'ag-ics': {
       const ag = agendaById(id);
       if (ag) exportICS(ag);
@@ -1121,6 +1164,29 @@ document.addEventListener('submit', e => {
   save();
   render();
 });
+
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"][data-a]')) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+
+window.addEventListener('scroll', () => {
+  const fab = $('#fab');
+  if (!fab || fab.hidden) return;
+  const y = Math.max(0, window.scrollY);
+  const nearBottom = (y + window.innerHeight) >= (document.documentElement.scrollHeight - 60);
+  if (y <= 40 || nearBottom) {
+    fabTucked = false;
+  } else if (y - lastScrollY > 10) {
+    fabTucked = true;
+  } else if (lastScrollY - y > 6) {
+    fabTucked = false;
+  }
+  fab.classList.toggle('tucked', fabTucked);
+  lastScrollY = y;
+}, { passive: true });
 
 window.addEventListener('online', () => { if (S && tab === 'today') render(); });
 window.addEventListener('offline', () => { if (S && tab === 'today') render(); });
